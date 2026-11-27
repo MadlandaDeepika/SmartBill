@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBill | Split Bills Simply</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f7f8f2;
+            color: #35463d;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 8%;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            color: #527a61;
+        }
+
+        .logo span {
+            color: #e5a78f;
+        }
+
+        .tagline {
+            color: #7c897f;
+            font-size: 14px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 20px 35px;
+        }
+
+        .hero h1 {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: #789c85;
+        }
+
+        .hero p {
+            color: #7c897f;
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 20px auto 60px;
+            padding: 0 20px;
+        }
+
+        .bill-card {
+            background: white;
+            padding: 35px;
+            border-radius: 22px;
+            box-shadow: 0 8px 30px rgba(60, 80, 65, 0.07);
+        }
+
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce5dc;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+            background: #fbfcf9;
+            color: #35463d;
+        }
+
+        input:focus, select:focus {
+            border-color: #789c85;
+        }
+
+        .add-btn {
+            background: #e5f0e7;
+            color: #527a61;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            background: #789c85;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .calculate-btn:hover {
+            background: #527a61;
+        }
+
+        .person-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .person-row input {
+            flex: 1;
+        }
+
+        .remove-btn {
+            background: #fae8e3;
+            color: #a65c4c;
+            border: none;
+            border-radius: 10px;
+            padding: 0 15px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 1fr 130px;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 15px;
+            background: #fbfcf9;
+            border: 1px solid #e6ece5;
+            border-radius: 12px;
+        }
+
+        .item-row select {
+            grid-column: 1 / -1;
+        }
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            background: #edf5ee;
+            border-radius: 15px;
+        }
+
+        .result h3 {
+            margin-bottom: 15px;
+        }
+
+        .person-result {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #d5e4d7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #89958b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .bill-card {
+                padding: 22px;
+            }
+
+            .item-row {
+                grid-template-columns: 1fr;
+            }
+
+            .item-row select {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Smart<span>Bill.</span></div>
+    <div class="tagline">Split smarter. Stay happier.</div>
+</header>
+
+<section class="hero">
+    <h1>Sharing bills, <span>made simple.</span></h1>
+    <p>Add your expenses, select who ate each item and split the bill easily.</p>
+</section>
+
+<div class="container">
+    <div class="bill-card">
+
+        <h2 class="section-title">People</h2>
+
+        <div id="peopleList"></div>
+
+        <button class="add-btn" onclick="addPerson()">+ Add Person</button>
+
+        <hr style="border: 0; border-top: 1px solid #e6ece5; margin: 28px 0;">
+
+        <h2 class="section-title">Your Bill Details</h2>
+
+        <div id="items"></div>
+
+        <button class="add-btn" onclick="addItem()">+ Add Item</button>
+
+        <button class="calculate-btn" onclick="calculateBill()">
+            Calculate Split
+        </button>
+
+        <div class="result" id="result">
+            <h3>Bill Summary</h3>
+            <div id="summary"></div>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    Made with care by SmartBill · Split expenses without stress.
+</footer>
+
+<script>
+
+    let people = ["Person 1", "Person 2"];
+
+    function addPerson() {
+        const name = prompt("Enter person's name:");
+
+        if (!name || !name.trim()) {
+            return;
+        }
+
+        people.push(name.trim());
+        renderPeople();
+        updatePersonOptions();
+        hideResult();
+    }
+
+    function renderPeople() {
+        const peopleList = document.getElementById("peopleList");
+        peopleList.innerHTML = "";
+
+        people.forEach((person, index) => {
+            const row = document.createElement("div");
+            row.className = "person-row";
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.value = person;
+            input.placeholder = "Person name";
+
+            input.addEventListener("input", function () {
+                people[index] = input.value;
+                updatePersonOptions();
+                hideResult();
+            });
+
+            const removeButton = document.createElement("button");
+            removeButton.className = "remove-btn";
+            removeButton.textContent = "Remove";
+
+            removeButton.onclick = function () {
+                if (people.length <= 1) {
+                    alert("At least one person is required.");
+                    return;
+                }
+
+                people.splice(index, 1);
+                renderPeople();
+                updatePersonOptions();
+                hideResult();
+            };
+
+            row.appendChild(input);
+            row.appendChild(removeButton);
+            peopleList.appendChild(row);
+        });
+    }
+
+    function addItem() {
+        const items = document.getElementById("items");
+
+        const row = document.createElement("div");
+        row.className = "item-row";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.placeholder = "Item name";
+
+        const priceInput = document.createElement("input");
+        priceInput.type = "number";
+        priceInput.placeholder = "Price (₹)";
+        priceInput.min = "0";
+        priceInput.step = "0.01";
+
+        const select = document.createElement("select");
+        select.multiple = true;
+        select.className = "person-select";
+        select.size = 2;
+        select.title = "Hold Ctrl to select multiple people";
+
+        updateSelectOptions(select);
+
+        const hint = document.createElement("small");
+        hint.textContent = "Select who ate this item. Hold Ctrl to select multiple people.";
+        hint.style.gridColumn = "1 / -1";
+        hint.style.color = "#7c897f";
+
+        [nameInput, priceInput].forEach(input => {
+            input.addEventListener("input", hideResult);
+        });
+
+        select.addEventListener("change", hideResult);
+
+        row.appendChild(nameInput);
+        row.appendChild(priceInput);
+        row.appendChild(select);
+        row.appendChild(hint);
+
+        items.appendChild(row);
+        hideResult();
+    }
+
+    function updateSelectOptions(select) {
+        const previous = Array.from(select.selectedOptions).map(option => option.value);
+
+        select.innerHTML = "";
+
+        people.forEach((person, index) => {
+            const option = document.createElement("option");
+            option.value = index;
+            option.textContent = person.trim() || "Person " + (index + 1);
+            option.selected = previous.includes(String(index));
+            select.appendChild(option);
+        });
+    }
+
+    function updatePersonOptions() {
+        document.querySelectorAll(".person-select").forEach(select => {
+            const previous = Array.from(select.selectedOptions).map(option => {
+                return option.textContent;
+            });
+
+            select.innerHTML = "";
+
+            people.forEach((person, index) => {
+                const option = document.createElement("option");
+                option.value = index;
+                option.textContent = person.trim() || "Person " + (index + 1);
+                option.selected = previous.includes(option.textContent);
+                select.appendChild(option);
+            });
+        });
+    }
+
+    function hideResult() {
+        document.getElementById("result").style.display = "none";
+    }
+
+    function calculateBill() {
+        if (people.some(person => !person.trim())) {
+            alert("Please enter a name for every person.");
+            return;
+        }
+
+        const rows = document.querySelectorAll(".item-row");
+
+        if (rows.length === 0) {
+            alert("Please add at least one item.");
+            return;
+        }
+
+        let total = 0;
+        let personTotals = people.map(() => 0);
+
+        for (const row of rows) {
+            const inputs = row.querySelectorAll("input");
+            const name = inputs[0].value.trim();
+            const priceText = inputs[1].value;
+            const price = Number(priceText);
+            const select = row.querySelector("select");
+
+            const selectedPeople = Array.from(select.selectedOptions)
+                .map(option => Number(option.value));
+
+            if (!name || priceText === "" || !Number.isFinite(price) || price < 0) {
+                alert("Please enter a valid item name and price.");
+                return;
+            }
+
+            if (selectedPeople.length === 0) {
+                alert("Please select who ate " + name + ".");
+                return;
+            }
+
+            total += price;
+
+            const share = price / selectedPeople.length;
+
+            selectedPeople.forEach(personIndex => {
+                personTotals[personIndex] += share;
+            });
+        }
+
+        let summaryHTML = `
+            <div class="person-result">
+                <strong>Total Bill</strong>
+                <strong>₹${total.toFixed(2)}</strong>
+            </div>
+        `;
+
+        people.forEach((person, index) => {
+            summaryHTML += `
+                <div class="person-result">
+                    <strong>${escapeHTML(person)} pays</strong>
+                    <strong>₹${personTotals[index].toFixed(2)}</strong>
+                </div>
+            `;
+        });
+
+        document.getElementById("summary").innerHTML = summaryHTML;
+        document.getElementById("result").style.display = "block";
+    }
+
+    function escapeHTML(value) {
+        return value.replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    renderPeople();
+    addItem();
+
+</script>
+
+</body>
+</html>
